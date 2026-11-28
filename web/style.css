@@ -584,6 +584,19 @@ body:has(#out:not(:empty)) .hero-copy { max-width: 760px; }
 [data-theme='light'] .fog-front {
   display: none;
 }
+/* The white ghost glows on the night sky but vanishes on the pale header by day:
+   give it an ink outline and ink eyes. */
+[data-theme='light'] .logo-ghost {
+  fill: #ffffff;
+  stroke: var(--text);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 3px rgba(13, 158, 110, .45));
+}
+[data-theme='light'] .logo-ghost circle {
+  fill: var(--text);
+  stroke: none;
+}
 
 /* Darken the graveyard SVG so it stays visible on the light background. */
 [data-theme='light'] .graves-far {
