@@ -2,7 +2,7 @@
 
 ## Introduction
 
-The `resurrect` CLI (GhostRepo) is a deterministic legacy-JavaScript modernizer whose central guardrail is "Zero Breaking Logic": every AST codemod must be provably behavior-preserving. The code review of PR `feat/resurrect-cli` (HEAD `d148dc4`) identified two blocking defects that violate that guarantee or the CLI's safety contract:
+The `resurrect` CLI (GhostRepo) is a deterministic legacy-JavaScript modernizer whose central guardrail is "Zero Breaking Logic": every AST codemod must be provably behavior-preserving. The code review of PR `feat/resurrect-cli` (HEAD `6ee1878`) identified two blocking defects that violate that guarantee or the CLI's safety contract:
 
 - **Blocker 1 — TDZ (temporal dead zone) on `var`→`const`/`let`:** In `src/transmute.js`, `varSkipReason` guards only against references that appear textually *before* the `var` declaration (`ref.node.start < declStart`). It fails to detect references that appear textually *after* the `var` but are *evaluated before* the binding is initialized (initializer self-reference, same-declaration forward reference, and reads from hoisted functions that run before initialization). For these inputs the transform rewrites `var` to `const`/`let`, and the modernized code throws `ReferenceError: Cannot access 'x' before initialization` — a hard break of business logic, violating Zero Breaking Logic.
 
@@ -127,4 +127,4 @@ FOR ALL X WHERE NOT isBugCondition(X) DO
 END FOR
 ```
 
-**Key definitions:** `F` = the code at `d148dc4` (before the fix); `F'` = the code after applying the two fixes. Preservation is verified concretely by the Gaia calculator run remaining identical (29 patterns removed) and the existing suite staying green.
+**Key definitions:** `F` = the code at `6ee1878` (before the fix); `F'` = the code after applying the two fixes. Preservation is verified concretely by the Gaia calculator run remaining identical (29 patterns removed) and the existing suite staying green.

@@ -2,7 +2,7 @@
 
 ## Overview
 
-The code review of PR `feat/resurrect-cli` (HEAD `d148dc4`) surfaced two blocking defects. Both are fixed here; the scope is strictly these two blockers plus regression tests. Yellow-level findings and nits are out of scope.
+The code review of PR `feat/resurrect-cli` (HEAD `6ee1878`) surfaced two blocking defects. Both are fixed here; the scope is strictly these two blockers plus regression tests. Yellow-level findings and nits are out of scope.
 
 - **Blocker 1 — TDZ on `var`→`const`/`let` (`src/transmute.js`).** `varSkipReason` only rejects references that appear textually *before* the `var` declaration (`ref.node.start < declStart`). It does not reject references that appear textually *after* the `var` but are *evaluated before the binding is initialized*: initializer self-reference, same-declaration forward reference, and reads from hoisted functions that run before initialization. For those inputs the transform rewrites `var`→`const`/`let` and the modernized code throws `ReferenceError: Cannot access 'x' before initialization` — a hard break of business logic that violates the Zero Breaking Logic guardrail. The fix adds two new, narrow guards inside the per-reference loop and two module-level helpers. The guards must be *targeted*: the hoisted-function guard must not over-skip `parser.js` `_tokenizeNumber`, which reads `var number`/`var me` from an inner function *after* they are initialized.
 
