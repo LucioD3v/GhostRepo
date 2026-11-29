@@ -16,6 +16,7 @@ inclusion: always
 |---|---|
 | `jscodeshift` 17.4.0 | AST transforms (powered by `recast` + `ast-types`) |
 | `esbuild` 0.28.2 | Bundles the web app into `dist/` |
+| `fast-check` 4.11.0 (dev only) | Property-based tests in `test/engine-properties.test.js`; never imported by `src/` or `web/` |
 
 No other runtime dependencies. The browser bundle uses tiny shims in `web/shims/` for Node modules that jscodeshift names but never executes in a browser.
 
