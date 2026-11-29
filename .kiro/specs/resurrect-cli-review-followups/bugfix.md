@@ -2,7 +2,7 @@
 
 ## Introduction
 
-PR #2 (`feat/resurrect-cli`, merged to `main` at `8ab3423`) delivered the `resurrect` CLI. Its code review left a set of inexpensive "yellow" findings open. They are not logic bugs in the codemods. They are places where the executable, the report, or the documentation say something the code does not do. That conflicts with the project's stated principle (README, `docs/RESURRECT-CLI.md` §1, §7): **honesty over impressiveness**. The report and the docs may only claim what the code actually does and measures.
+PR #2 (`feat/resurrect-cli`, merged to `main` at `37a6746`) delivered the `resurrect` CLI. Its code review left a set of inexpensive "yellow" findings open. They are not logic bugs in the codemods. They are places where the executable, the report, or the documentation say something the code does not do. That conflicts with the project's stated principle (README, `docs/RESURRECT-CLI.md` §1, §7): **honesty over impressiveness**. The report and the docs may only claim what the code actually does and measures.
 
 This spec closes the four agreed follow-ups. The numbering F1 to F4 follows the agreed scope list; F4 has five sub-items (4a to 4e).
 
@@ -174,8 +174,8 @@ FUNCTION isBugCondition(X)
   INPUT: X of type DocClaim (a statement in docs/RESURRECT-CLI.md about code behavior)
   OUTPUT: boolean
 
-  // A claim is defective when the code at 8ab3423 does not do what it says.
-  RETURN NOT holdsInCode(X, "8ab3423")
+  // A claim is defective when the code at 37a6746 does not do what it says.
+  RETURN NOT holdsInCode(X, "37a6746")
      OR  NOT testedAsPromised(X)             // 4e: promised test does not exist
 END FUNCTION
 ```
@@ -203,4 +203,4 @@ FOR ALL X WHERE NOT isBugCondition(X) DO
 END FOR
 ```
 
-**Key definitions:** `F` is the code and docs at `8ab3423` (before the fix). `F'` is the result after this work. Preservation is verified by the existing 29 tests, the new `test/pipeline.test.js`, and an unchanged Gaia calculator run (29 patterns removed: 28 `var` + 1 `innerHTML`).
+**Key definitions:** `F` is the code and docs at `37a6746` (before the fix). `F'` is the result after this work. Preservation is verified by the existing 29 tests, the new `test/pipeline.test.js`, and an unchanged Gaia calculator run (29 patterns removed: 28 `var` + 1 `innerHTML`).

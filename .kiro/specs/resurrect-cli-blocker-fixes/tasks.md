@@ -2,7 +2,7 @@
 
 ## Overview
 
-This plan fixes the two blocking defects found in PR `feat/resurrect-cli` (HEAD `d148dc4`) using the exploratory bugfix methodology: write failing exploration tests first to confirm the bugs, capture a preservation baseline, apply the surgical fixes, then verify. Scope is strictly these two blockers plus regression tests — Blocker 1 (TDZ on `var`→`const`/`let` in `src/transmute.js`) and Blocker 2 (git option injection in `src/pipeline.js` and `resurrect`). All work ships as atomic commits on `feat/resurrect-cli` (no new PR). Node >=20, ESM, `node:test`, dependencies pinned.
+This plan fixes the two blocking defects found in PR `feat/resurrect-cli` (HEAD `6ee1878`) using the exploratory bugfix methodology: write failing exploration tests first to confirm the bugs, capture a preservation baseline, apply the surgical fixes, then verify. Scope is strictly these two blockers plus regression tests — Blocker 1 (TDZ on `var`→`const`/`let` in `src/transmute.js`) and Blocker 2 (git option injection in `src/pipeline.js` and `resurrect`). All work ships as atomic commits on `feat/resurrect-cli` (no new PR). Node >=20, ESM, `node:test`, dependencies pinned.
 
 ## Task Dependency Graph
 
@@ -34,7 +34,7 @@ Task 4 (Checkpoint — all tests green) ── depends on 3.3, 3.4, 3.5
 
 ## Tasks
 
-- [ ] 1. Write bug condition exploration test for Blocker 1 (TDZ)
+- [x] 1. Write bug condition exploration test for Blocker 1 (TDZ)
   - **Property 1: Bug Condition** - TDZ on `var`→`const`/`let`
   - **CRITICAL**: This test MUST FAIL on unfixed code - failure confirms the TDZ bug exists
   - **DO NOT attempt to fix the test or the code when it fails**
@@ -53,7 +53,7 @@ Task 4 (Checkpoint — all tests green) ── depends on 3.3, 3.4, 3.5
   - Mark task complete when the four cases are written, run, and failure is documented
   - _Requirements: 1.1, 1.2, 1.3, 1.4_
 
-- [ ] 2. Write preservation property tests (BEFORE implementing fix)
+- [x] 2. Write preservation property tests (BEFORE implementing fix)
   - **Property 2: Preservation** - Non-buggy transforms and inputs are unchanged
   - **IMPORTANT**: Follow observation-first methodology — observe behavior on the UNFIXED code first, then assert it is preserved
   - These are cases where `isBugCondition` returns false and must be completely unaffected by the fix
@@ -66,9 +66,9 @@ Task 4 (Checkpoint — all tests green) ── depends on 3.3, 3.4, 3.5
   - Mark task complete when the baseline is observed, recorded, and passing on unfixed code
   - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5_
 
-- [ ] 3. Fix for TDZ on `var`→`const`/`let` and git option injection
+- [x] 3. Fix for TDZ on `var`→`const`/`let` and git option injection
 
-  - [ ] 3.1 Fix Blocker 1 — add TDZ guards in `src/transmute.js`
+  - [x] 3.1 Fix Blocker 1 — add TDZ guards in `src/transmute.js`
     - Add two module-level helpers alongside the existing helpers (e.g. next to `isInNestedFunction`):
       - `isInNestedFunctionDeclaration(refPath, scopePath)` — walk `refPath.parent` up to (but not including) `scopePath`, return true if any ancestor is a `FunctionDeclaration`
       - `hoistedFunctionUsedBefore(scopePath, pos)` — collect the ids of functions declared directly in `scopePath` (via `enclosingFunction(p) === scopePath`), return true when any such function name is referenced (not the declaration id itself) at `r.node.start < pos`
@@ -82,7 +82,7 @@ Task 4 (Checkpoint — all tests green) ── depends on 3.3, 3.4, 3.5
     - _Preservation: read-after-init var rewrites (parser.js _tokenizeNumber) and all existing skip reasons and transforms unchanged_
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 3.1_
 
-  - [ ] 3.2 Fix Blocker 2 — validate flag-looking targets/paths and add `--` separator
+  - [x] 3.2 Fix Blocker 2 — validate flag-looking targets/paths and add `--` separator
     - In `src/pipeline.js` `acquire()`, insert `'--'` immediately before `target` in both `git clone` invocations:
       - sparse branch: `runGit(['clone', '--depth', '1', '--filter=blob:none', '--sparse', '--', target, cloneDir], log)`
       - plain branch: `runGit(['clone', '--depth', '1', '--', target, cloneDir], log)`
@@ -94,7 +94,7 @@ Task 4 (Checkpoint — all tests green) ── depends on 3.3, 3.4, 3.5
     - _Preservation: valid git URLs / existing paths and `--path` not beginning with `-` still run the pipeline normally_
     - _Requirements: 2.5, 2.6, 3.6_
 
-  - [ ] 3.3 Verify bug condition exploration test now passes (Blocker 1)
+  - [x] 3.3 Verify bug condition exploration test now passes (Blocker 1)
     - **Property 1: Expected Behavior** - TDZ on `var`→`const`/`let`
     - **IMPORTANT**: Re-run the SAME four `hazards` cases from task 1 - do NOT write new tests
     - The cases from task 1 encode the expected behavior; when they pass, the expected behavior is satisfied
@@ -102,7 +102,7 @@ Task 4 (Checkpoint — all tests green) ── depends on 3.3, 3.4, 3.5
     - **EXPECTED OUTCOME**: The four snippets now PASS — each is skipped (transformed source is behavior-identical to the original) and none throws `ReferenceError`
     - _Requirements: 2.1, 2.2, 2.3, 2.4_
 
-  - [ ] 3.4 Verify Blocker 2 fix via documented manual check
+  - [x] 3.4 Verify Blocker 2 fix via documented manual check
     - **Property 3: Expected Behavior** - Flag-looking targets and paths never reach git
     - Run `node resurrect -- "--upload-pack=echo"` → **EXPECTED OUTCOME**: exit code 2, stderr contains `<repo-url> must not start with "-"`, and git is NOT invoked (no `git clone ...` line)
     - Run `node resurrect --path "--foo" <valid-git-url>` → **EXPECTED OUTCOME**: exit code 2, stderr contains `--path must not start with "-"`
@@ -110,7 +110,7 @@ Task 4 (Checkpoint — all tests green) ── depends on 3.3, 3.4, 3.5
     - Document the observed outputs in the commit / PROVENANCE notes
     - _Requirements: 2.5, 2.6, 3.4, 3.6_
 
-  - [ ] 3.5 Verify preservation tests still pass
+  - [x] 3.5 Verify preservation tests still pass
     - **Property 2: Preservation** - Non-buggy transforms and inputs are unchanged
     - **IMPORTANT**: Re-run the SAME baseline from task 2 - do NOT write new tests
     - Run the full suite (`npm test`) and the Gaia calculator pipeline run
@@ -118,7 +118,7 @@ Task 4 (Checkpoint — all tests green) ── depends on 3.3, 3.4, 3.5
     - Confirm the loose-equality and `innerHTML` transforms behave exactly as before (their tests stay green)
     - _Requirements: 3.1, 3.2, 3.3, 3.5_
 
-- [ ] 4. Checkpoint - Ensure all tests pass
+- [x] 4. Checkpoint - Ensure all tests pass
   - Run `npm test` and confirm all 29 cases (25 existing + 4 new) are green
   - Confirm the Gaia calculator run still removes 29 legacy patterns with no change to the resurrected output
   - Confirm the Blocker 2 manual checks exit with code 2 and the valid-input path still runs
@@ -133,3 +133,17 @@ Task 4 (Checkpoint — all tests green) ── depends on 3.3, 3.4, 3.5
 - **Blocker 2 verification mechanism**: Verified via a documented manual check (task 3.4). The `resurrect` validators call `process.exit`, so an in-process `node:test` would require `process.exit` stubbing; adding one is optional and only if it fits without new infrastructure. The acceptance criteria (exit code 2, `must not start with "-"` message, git not invoked) are fixed regardless of mechanism.
 - **Out of scope**: Yellow-level findings and nits from the review. No new PR — commits land on `feat/resurrect-cli`.
 - **Long-running commands**: Run `npm test` with a single-execution invocation (not watch mode). The Gaia pipeline run and the `node resurrect` manual checks are one-shot commands.
+
+## Verification record
+
+The fixes shipped with PR #2 (`feat/resurrect-cli`). The checkboxes were left unticked at the time. Every task was re-verified on `main` on 2026-11-28:
+
+| Task | Evidence |
+|---|---|
+| 1 | The four TDZ cases are in the `hazards` table of `test/zero-breaking-logic.test.js` ("namespace default idiom in IIFE", "forward reference within one declaration", "self-reference from initializer IIFE", "hoisted function reads var before init"). |
+| 2, 3.5 | Preservation holds. `npm test` passes 160 (1 skipped, 0 failed). `node resurrect https://github.com/LucioD3v/ghostrepo-gaia-calculator.git --path legacy` reports `files_scanned=5 files_transformed=2 lines_changed=58 patterns_removed=29` (28 `var_to_const_let`, 1 `insecure_innerHTML`), so `parser.js` `_tokenizeNumber` is not over-skipped. |
+| 3.1 | `src/transmute.js` has `isInNestedFunctionDeclaration`, `hoistedFunctionUsedBefore`, and the `used-in-initializer` and `hoisted-function-capture` skip reasons. |
+| 3.2 | `src/pipeline.js` passes `'--'` before the target in both `git clone` calls. `resurrect` imports `node:fs` and rejects a target or `--path` that starts with `-`. |
+| 3.3 | The four TDZ cases pass: each snippet is skipped, and the original and transformed code behave the same. |
+| 3.4 | `node resurrect -- "--upload-pack=echo"` → `resurrect: <repo-url> must not start with "-"`, exit 2, and git is not invoked. `node resurrect --path=--foo https://github.com/mozilla-b2g/gaia.git` → `resurrect: --path must not start with "-"`, exit 2. A valid git URL still runs (see the Gaia run above). |
+| 4 | All of the above are green. The `docs/RESURRECT-CLI.md` §9 skip-reason table lists `used-in-initializer` and `hoisted-function-capture`. |
