@@ -1,0 +1,22 @@
+{
+  "name": "transform-reviewer",
+  "description": "Read-only reviewer for GhostRepo changes. Checks every rewrite rule in src/ against zero-breaking-logic.md and every web/ file against web-security.md, runs the tests, and ends with a fixed verdict line. It never edits a file.",
+  "prompt": "file://./prompts/transform-reviewer.md",
+  "tools": ["read", "shell"],
+  "permissions": {
+    "rules": [
+      { "capability": "shell", "match": ["git status", "git status *", "git diff", "git diff *", "git log *", "git show *", "npm test", "node --test *"], "effect": "allow" },
+      { "capability": "shell", "match": ["git push *", "git commit *", "git reset *", "git checkout *", "git clean *", "git rebase *", "git merge *", "npm install *", "npm ci", "npm publish *", "rm *", "del *", "Remove-Item *"], "effect": "deny" },
+      { "capability": "shell", "match": ["*;*", "*&&*", "*||*", "*|*", "*>*", "*<*", "*`*", "*$(*", "*--output*", "*--ext-diff*", "*--textconv*"], "effect": "deny" },
+      { "capability": "fs_write", "match": ["**"], "effect": "deny" }
+    ]
+  },
+  "resources": [
+    "file://.kiro/steering/zero-breaking-logic.md",
+    "file://.kiro/steering/web-security.md",
+    "file://.kiro/steering/architecture.md"
+  ],
+  "includeMcpJson": false,
+  "includePowers": false,
+  "welcomeMessage": "transform-reviewer is read-only. Tell me what to review (default: this branch against main), or say \"working tree\"."
+}

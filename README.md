@@ -11,7 +11,7 @@ GhostRepo checks whether it can rise, rewrites legacy patterns with codemods tha
 
 [![Live App](https://img.shields.io/badge/▶%20Try%20it%20live-luciod3v.github.io%2FGhostRepo-7c3aed?style=for-the-badge&logo=github)](https://luciod3v.github.io/GhostRepo/)
 &nbsp;
-[![Tests](https://img.shields.io/badge/tests-170%20passing-22c55e?style=for-the-badge)](test/)
+[![Tests](https://img.shields.io/badge/tests-179%20passing-22c55e?style=for-the-badge)](test/)
 &nbsp;
 [![Built with Kiro](https://img.shields.io/badge/Built%20with-Kiro-f97316?style=for-the-badge)](https://kiro.dev)
 
@@ -148,7 +148,7 @@ On macOS/Linux `./resurrect` works too. The CLI clones the repository, rewrites 
 
 ```bash
 npm ci
-npm test            # unit, integration and property-based tests (node:test, fast-check) — 170 pass
+npm test            # unit, integration and property-based tests (node:test, fast-check) — 179 pass
 npm run web         # build dist/ and serve at http://localhost:8080
 npm run e2e:web     # end-to-end in real Chrome against GitHub (needs Chrome + network)
 ```
@@ -166,6 +166,7 @@ The `.kiro/` folder holds how the project is steered, specified, and guarded:
 | **Steering** ([`.kiro/steering/`](.kiro/steering/)) | `architecture` (always), `product`, `tech`, `structure` — accurate maps of the codebase. `zero-breaking-logic` (active for `src/` and `test/`) and `web-security` (active for `web/`) — actionable rules grounded in the actual module names and patterns. |
 | **Specs** ([`.kiro/specs/`](.kiro/specs/)) | `resurrect-web-ui` (the full web app feature), `open-pull-request` (one-click PR and archived-repo detection, requirements → design → tasks committed before code), and two CLI bugfix specs. `engine-property-tests` adds property-based testing with `fast-check`: it generates legacy-style programs and requires the original and the resurrected one to behave identically in a `node:vm` sandbox. All five are complete with `.kiro/specs/<name>/` requirements (or bugfix), design, and tasks. |
 | **Hooks** ([`.kiro/hooks/`](.kiro/hooks/)) | `zero-breaking-logic-tests` runs `npm test` when engine or test code is saved. `web-build-check` rebuilds bundles when web code changes. `guard-legacy-sources` blocks any agent write to `legacy/` or `fixtures/` — recovered code is the evidence every resurrection is measured against. `transform-safety-review` reviews session changes against the steering rules when the agent stops. |
+| **Custom agent** ([`.kiro/agents/`](.kiro/agents/)) | `transform-reviewer` is a read-only reviewer. It loads the Zero Breaking Logic, web security and architecture rules, reviews a branch against them, runs the tests, and ends with a fixed verdict line. File writes and every git command that changes state are denied in its permissions, and a test checks that those limits stay in place. |
 
 ---
 
@@ -186,10 +187,10 @@ GhostRepo/
 │   ├── src/               #   GitHub client, assessment, worker, diff, preview, zip, PR kit and link, EN/ES text
 │   └── shims/             #   Tiny stubs for Node modules the bundle never executes
 ├── scripts/               # build-web, serve-web, e2e-web, guard-legacy (Kiro hook script)
-├── test/                  # node:test suites (170 pass)
+├── test/                  # node:test suites (179 pass)
 ├── fixtures/              # legacy-sample.js
 ├── docs/RESURRECT-CLI.md  # CLI design document
-└── .kiro/                 # Kiro steering, specs and hooks
+└── .kiro/                 # Kiro steering, specs, hooks and a custom agent
 ```
 
 ---
