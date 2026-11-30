@@ -64,7 +64,8 @@ GhostRepo/
 ├── .kiro/                 # Kiro configuration
 │   ├── steering/          #   product, tech, structure, architecture, zero-breaking-logic, web-security
 │   ├── specs/             #   Kiro specs (bugfix and feature specs)
-│   └── hooks/             #   Kiro agent hooks (.json)
+│   ├── hooks/             #   Kiro agent hooks (.json)
+│   └── agents/            #   Custom agents: transform-reviewer.json + prompts/transform-reviewer.md (read-only reviewer)
 ├── package.json
 ├── package-lock.json
 └── .gitignore
